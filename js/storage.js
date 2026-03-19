@@ -35,6 +35,24 @@ const Storage = {
     localStorage.setItem(this.USER_PREFIX + address.toLowerCase(), JSON.stringify(data));
   },
 
+  getAllUsers() {
+    const users = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(this.USER_PREFIX)) {
+        try {
+          const data = JSON.parse(localStorage.getItem(key));
+          users.push({ address: key.replace(this.USER_PREFIX, ''), ...data });
+        } catch(e) {}
+      }
+    }
+    return users;
+  },
+
+  removeUser(address) {
+    localStorage.removeItem(this.USER_PREFIX + address.toLowerCase());
+  },
+
   clearAll() {
     localStorage.removeItem(this.PROJECTS_KEY);
   }

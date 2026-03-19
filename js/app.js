@@ -79,16 +79,15 @@ async function loginWithGoogle() {
     return;
   }
   try {
-    const user = await Auth.loginWithGoogle();
-    closeModal();
-    toast(`Welcome, ${user.displayName}!`, 'success');
+    await Auth.loginWithGoogle();
+    // Do NOT call closeModal() here — onAuthStateChanged fires first and opens
+    // the 8-digit code modal; calling closeModal() would immediately close it.
   } catch (err) {
     toast(err.message || 'Google login failed', 'error');
   }
 }
 
 function onGoogleLoginSuccess(user) {
-  // Update nav with Google profile
   S.wallet = user.email;
   const avatar = document.getElementById('google-avatar');
   const name = document.getElementById('google-name');
@@ -98,20 +97,62 @@ function onGoogleLoginSuccess(user) {
 
   if (avatar) { avatar.src = user.photoURL || ''; }
   if (name) { name.textContent = user.displayName?.split(' ')[0] || user.email; }
-  if (googleUser) googleUser.classList.remove('hidden');
-  if (connectBtn) connectBtn.classList.add('hidden');
-  if (walletDisplay) walletDisplay.classList.add('hidden');
+  if (googleUser) { googleUser.style.display = 'flex'; googleUser.classList.remove('hidden'); }
+  if (connectBtn) connectBtn.style.display = 'none';
+  if (walletDisplay) walletDisplay.style.display = 'none';
 
-  // Restore saved role or show role picker
+  // Returning user — restore their session
   const saved = Storage.getUser(user.email);
   if (saved && saved.role && saved.approved) {
     S.role = saved.role;
     S.approved = true;
     S.appliedTasks = saved.appliedTasks || [];
     updateNavBadge();
-    enterDashboard();
+    if (S.role === 'team') {
+      showPage('team');
+      teamTab('pending', document.querySelector('#page-team .sidebar-item'));
+    } else {
+      enterDashboard();
+    }
   } else {
+    // New user — pick a role
     showRoleModal();
+  }
+}
+
+function ddSlotInput(el, i) {
+  el.value = el.value.replace(/[^0-9]/g, '');
+  if (el.value && i < 7) document.getElementById('dd' + (i + 1))?.focus();
+  if (i === 7 && el.value) verifyDropdownCode();
+}
+
+function ddSlotBack(e, i) {
+  if (e.key === 'Backspace' && !e.target.value && i > 0) {
+    document.getElementById('dd' + (i - 1))?.focus();
+  }
+  if (e.key === 'Enter') verifyDropdownCode();
+}
+
+function verifyDropdownCode() {
+  const code = [0,1,2,3,4,5,6,7].map(i => document.getElementById('dd' + i)?.value || '').join('');
+  const errEl = document.getElementById('dd-error');
+  if (code.length < 8) { if (errEl) errEl.textContent = 'Fill all 8 digits'; return; }
+  if (code === '03880305') {
+    S.role = 'team';
+    S.approved = true;
+    Storage.saveUser(S.wallet, { role: 'team', approved: true, appliedTasks: [] });
+    updateNavBadge();
+    document.getElementById('profile-menu').classList.add('hidden');
+    showPage('team');
+    teamTab('pending', document.querySelector('#page-team .sidebar-item'));
+    toast('✅ Team access granted!', 'success');
+  } else {
+    if (errEl) errEl.textContent = '❌ Wrong code';
+    [0,1,2,3,4,5,6,7].forEach(i => {
+      const el = document.getElementById('dd' + i);
+      if (el) { el.value = ''; el.style.borderColor = 'var(--neon3)'; }
+    });
+    document.getElementById('dd0')?.focus();
   }
 }
 
@@ -180,6 +221,7 @@ function selectRole(role) {
   closeModal();
   showPage('pending');
   document.getElementById('pending-role-txt').textContent = role === 'owner' ? 'Project Owner' : 'Freelancer';
+  if (S.wallet) Storage.saveUser(S.wallet, { role, approved: false, appliedTasks: [], displayName: Auth.getDisplayName() || S.wallet });
   toast('Role request submitted for approval', 'info');
 }
 
@@ -205,25 +247,39 @@ function enterDashboard() {
 
 function updateNavBadge() {
   const b = document.getElementById('nav-role-badge');
-  if (S.role === 'owner') b.innerHTML = '<span class="badge badge-purple">Project Owner</span>';
-  else if (S.role === 'freelancer') b.innerHTML = '<span class="badge badge-blue">Freelancer</span>';
-  else b.innerHTML = '';
+  const r = document.getElementById('profile-role-label');
+  if (S.role === 'team') {
+    b.innerHTML = '<span class="badge badge-red">Team Admin</span>';
+    if (r) { r.textContent = 'Team Admin'; r.className = 'badge badge-red'; r.style.marginTop = '4px'; r.style.fontSize = '.65rem'; }
+  } else if (S.role === 'owner') {
+    b.innerHTML = '<span class="badge badge-purple">Project Owner</span>';
+    if (r) { r.textContent = 'Project Owner'; r.className = 'badge badge-purple'; r.style.marginTop = '4px'; r.style.fontSize = '.65rem'; }
+  } else if (S.role === 'freelancer') {
+    b.innerHTML = '<span class="badge badge-blue">Freelancer</span>';
+    if (r) { r.textContent = 'Freelancer'; r.className = 'badge badge-blue'; r.style.marginTop = '4px'; r.style.fontSize = '.65rem'; }
+  } else {
+    b.innerHTML = '';
+    if (r) r.textContent = '';
+  }
 }
 
 function logout() {
   S.wallet = null; S.role = null; S.approved = false;
   Wallet.disconnect();
   Auth.logout();
-  document.getElementById('wallet-display').classList.add('hidden');
-  document.getElementById('google-user').classList.add('hidden');
-  document.getElementById('connect-btn').classList.remove('hidden');
+  const gu = document.getElementById('google-user');
+  if (gu) { gu.style.display = 'none'; gu.classList.add('hidden'); }
+  document.getElementById('wallet-display').style.display = 'none';
+  const cb = document.getElementById('connect-btn');
+  if (cb) { cb.style.display = ''; cb.classList.remove('hidden'); }
   document.getElementById('nav-role-badge').innerHTML = '';
+  document.getElementById('profile-menu').classList.add('hidden');
   showPage('landing');
   toast('Disconnected', 'warn');
 }
 
 function showPage(p) {
-  ['landing', 'pending', 'owner', 'freelancer'].forEach(id => {
+  ['landing', 'pending', 'owner', 'freelancer', 'team'].forEach(id => {
     const el = document.getElementById('page-' + id);
     if (id === p) { el.classList.remove('hidden'); el.style.display = ''; }
     else { el.classList.add('hidden'); el.style.display = 'none'; }
@@ -232,6 +288,60 @@ function showPage(p) {
 }
 
 function scrollToFeatures() { document.getElementById('features-section').scrollIntoView({ behavior: 'smooth' }); }
+
+// ===================== THEME =====================
+function toggleTheme() {
+  const isDark = document.body.getAttribute('data-theme') !== 'light';
+  document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-toggle').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('cw_theme', isDark ? 'light' : 'dark');
+}
+(function() {
+  const saved = localStorage.getItem('cw_theme');
+  if (saved === 'light') {
+    document.body.setAttribute('data-theme', 'light');
+    document.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('theme-toggle');
+      if (btn) btn.textContent = '☀️';
+    });
+  }
+})();
+
+// ===================== PROFILE DROPDOWN =====================
+function toggleProfileMenu() {
+  const menu = document.getElementById('profile-menu');
+  menu.classList.toggle('hidden');
+  // Hide team code section if already team
+  const codeSection = document.getElementById('dd-slots');
+  if (codeSection) {
+    codeSection.closest('div[style*="padding"]').style.display = S.role === 'team' ? 'none' : '';
+  }
+}
+
+function switchAccount() {
+  document.getElementById('profile-menu').classList.add('hidden');
+  logout();
+  setTimeout(() => showConnectModal(), 300);
+}
+
+function goToDashboard() {
+  document.getElementById('profile-menu').classList.add('hidden');
+  if (S.role === 'team') {
+    showPage('team');
+    teamTab('pending', document.querySelector('#page-team .sidebar-item'));
+  } else {
+    enterDashboard();
+  }
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(e) {
+  const menu = document.getElementById('profile-menu');
+  const trigger = document.querySelector('.profile-trigger');
+  if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !trigger?.contains(e.target)) {
+    menu.classList.add('hidden');
+  }
+});
 
 // ===================== OWNER TABS =====================
 function ownerTab(tab, el) {
@@ -653,6 +763,83 @@ function submitWork(id) {
     toast('Work submitted! Awaiting review.', 'success');
     freelancerTab('mytasks', null);
   }
+}
+
+// ===================== TEAM DASHBOARD =====================
+function teamTab(tab, el) {
+  document.querySelectorAll('#page-team .sidebar-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const m = document.getElementById('team-main');
+  if (tab === 'pending') m.innerHTML = teamPending();
+  else if (tab === 'members') m.innerHTML = teamMembers();
+}
+
+function removeAllUsers() {
+  if (!confirm('Remove ALL registered accounts? This cannot be undone.')) return;
+  Storage.getAllUsers().filter(u => u.role !== 'team').forEach(u => Storage.removeUser(u.address));
+  toast('All accounts removed', 'warn');
+  teamTab('pending', document.querySelector('#page-team .sidebar-item'));
+}
+
+function teamPending() {
+  const users = Storage.getAllUsers().filter(u => !u.approved && u.role !== 'team');
+  return `
+    <div class="flex center between mb24">
+      <div><div class="text-2xl bold">⏳ Pending Approvals</div><div class="muted text-sm mt4">Users waiting for role approval</div></div>
+      <button class="btn btn-red btn-sm" onclick="removeAllUsers()">🗑 Remove All Accounts</button>
+    </div>
+    ${users.length === 0 ? '<div class="card text-center muted p24">No pending requests</div>' :
+    users.map(u => `
+      <div class="card mb12">
+        <div class="flex center between">
+          <div>
+            <div class="bold">${u.displayName || u.address}</div>
+            <div class="muted text-xs mt4">${u.address}</div>
+            <div class="mt8"><span class="badge ${u.role === 'owner' ? 'badge-purple' : 'badge-blue'}">${u.role === 'owner' ? 'Project Owner' : 'Freelancer'}</span></div>
+          </div>
+          <div class="flex gap8">
+            <button class="btn btn-green btn-sm" onclick="approveUser('${u.address}','${u.role}')">✅ Accept</button>
+            <button class="btn btn-red btn-sm" onclick="removeUser('${u.address}','pending')">🗑 Remove</button>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function teamMembers() {
+  const users = Storage.getAllUsers().filter(u => u.approved && u.role !== 'team');
+  return `
+    <div class="flex center between mb24">
+      <div><div class="text-2xl bold">👥 Active Members</div><div class="muted text-sm mt4">Approved owners and freelancers</div></div>
+      <button class="btn btn-red btn-sm" onclick="removeAllUsers()">🗑 Remove All Accounts</button>
+    </div>
+    ${users.length === 0 ? '<div class="card text-center muted p24">No active members yet</div>' :
+    users.map(u => `
+      <div class="card mb12">
+        <div class="flex center between">
+          <div>
+            <div class="bold">${u.displayName || u.address}</div>
+            <div class="muted text-xs mt4">${u.address}</div>
+            <div class="mt8"><span class="badge ${u.role === 'owner' ? 'badge-purple' : 'badge-blue'}">${u.role === 'owner' ? 'Project Owner' : 'Freelancer'}</span></div>
+          </div>
+          <button class="btn btn-red btn-sm" onclick="removeUser('${u.address}','members')">🗑 Remove</button>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function approveUser(address, role) {
+  Storage.saveUser(address, { role, approved: true, appliedTasks: [] });
+  toast(`✅ User approved as ${role}`, 'success');
+  teamTab('pending', document.querySelector('#page-team .sidebar-item'));
+}
+
+function removeUser(address, tab) {
+  Storage.removeUser(address);
+  toast('User removed', 'warn');
+  teamTab(tab, document.querySelector(`#page-team .sidebar-item${tab === 'members' ? ':nth-child(2)' : ''}`));
 }
 
 // ===================== INIT =====================

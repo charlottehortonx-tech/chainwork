@@ -4,6 +4,10 @@
   --neon:#00f5ff;--neon2:#7b2fff;--neon3:#ff2d78;--green:#00e676;--yellow:#ffd600;--orange:#ff6d00;
   --text:#e8f4fd;--muted:#6b8cae;--border:#1e3355;
 }
+body[data-theme="light"]{
+  --bg:#f0f4f8;--bg2:#e2e8f0;--bg3:#cbd5e1;--card:#ffffff;--card2:#f8fafc;
+  --text:#1e293b;--muted:#64748b;--border:#cbd5e1;
+}
 body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden;}
 
 /* SCROLLBAR */
@@ -73,6 +77,17 @@ nav{background:rgba(5,13,26,.95);backdrop-filter:blur(20px);border-bottom:1px so
 .wallet-btn{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-size:.82rem;transition:.2s;}
 .wallet-btn:hover{border-color:var(--neon);color:var(--neon);}
 .wallet-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);}
+
+/* PROFILE DROPDOWN */
+.profile-trigger{cursor:pointer;}
+.profile-trigger:hover img{border-color:var(--neon2);}
+.profile-menu{position:absolute;right:0;top:calc(100% + 10px);background:var(--card2);border:1px solid var(--border);border-radius:12px;min-width:200px;z-index:999;box-shadow:0 8px 32px rgba(0,0,0,.5);overflow:hidden;}
+.profile-menu-name{padding:1rem 1rem .75rem;display:flex;flex-direction:column;gap:4px;}
+.profile-menu-divider{height:1px;background:var(--border);margin:0;}
+.profile-menu-item{padding:.7rem 1rem;font-size:.85rem;cursor:pointer;color:var(--text);transition:.15s;display:flex;align-items:center;gap:8px;}
+.profile-menu-item:hover{background:rgba(0,245,255,.07);color:var(--neon);}
+.profile-menu-item.danger{color:#ff6b9d;}
+.profile-menu-item.danger:hover{background:rgba(255,45,120,.08);color:#ff6b9d;}
 
 /* SIDEBAR */
 .layout{display:flex;min-height:calc(100vh - 56px);}
