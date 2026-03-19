@@ -4,6 +4,20 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>ChainWork — Web3 Freelance Platform</title>
+<meta name="description" content="ChainWork is a decentralized freelance platform powered by Web3. Connect your wallet, find work or hire talent, and pay with trustless escrow on the blockchain."/>
+<meta name="keywords" content="web3, freelance, blockchain, escrow, USDC, decentralized, crypto, freelancer, smart contract"/>
+<meta name="author" content="ChainWork"/>
+<meta property="og:title" content="ChainWork — Web3 Freelance Platform"/>
+<meta property="og:description" content="Decentralized freelancing with trustless escrow payments on the blockchain."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="ChainWork — Web3 Freelance Platform"/>
+<meta name="twitter:description" content="Decentralized freelancing with trustless escrow payments on the blockchain."/>
+<meta name="theme-color" content="#050d1a"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬡</text></svg>"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
@@ -11,7 +25,7 @@
   --neon:#00f5ff;--neon2:#7b2fff;--neon3:#ff2d78;--green:#00e676;--yellow:#ffd600;--orange:#ff6d00;
   --text:#e8f4fd;--muted:#6b8cae;--border:#1e3355;
 }
-body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Inter','Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden;}
 
 /* SCROLLBAR */
 ::-webkit-scrollbar{width:6px;}
@@ -130,6 +144,7 @@ nav{background:rgba(5,13,26,.95);backdrop-filter:blur(20px);border-bottom:1px so
 #toast{position:fixed;bottom:2rem;right:2rem;z-index:999;display:flex;flex-direction:column;gap:.5rem;}
 .toast-item{background:var(--card2);border:1px solid rgba(0,245,255,.2);padding:.75rem 1.25rem;border-radius:10px;font-size:.85rem;display:flex;align-items:center;gap:.5rem;animation:slideIn .3s ease;max-width:320px;}
 @keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:none;opacity:1;}}
+@keyframes slideOut{from{transform:none;opacity:1;}to{transform:translateX(100%);opacity:0;}}
 
 /* LANDING */
 .hero{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:2rem;position:relative;overflow:hidden;}
@@ -146,7 +161,50 @@ nav{background:rgba(5,13,26,.95);backdrop-filter:blur(20px);border-bottom:1px so
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:1.5rem;}
 .tasks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
-@media(max-width:600px){.form-grid{grid-template-columns:1fr;}.hero-title{font-size:2rem;}.sidebar{display:none;}}
+/* MOBILE HAMBURGER */
+.hamburger{display:none;background:none;border:none;color:var(--text);font-size:1.5rem;cursor:pointer;padding:4px;line-height:1;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:149;}
+@media(max-width:768px){
+  .hamburger{display:block;}
+  .sidebar{position:fixed;left:-260px;top:56px;bottom:0;z-index:150;width:240px;min-width:240px;transition:left .3s ease;box-shadow:4px 0 24px rgba(0,0,0,.4);}
+  .sidebar.open{left:0;}
+  .sidebar-overlay.open{display:block;}
+  .hero-title{font-size:2.2rem;}
+  nav{padding:.75rem 1rem;}
+  .main{padding:1.25rem;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .tasks-grid{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .feature-grid{grid-template-columns:1fr 1fr;}
+  .footer-inner{flex-direction:column;text-align:center;gap:1.5rem;}
+}
+@media(max-width:480px){
+  .hero-title{font-size:1.7rem;}
+  .feature-grid{grid-template-columns:1fr;}
+  .stats-grid{grid-template-columns:1fr;}
+}
+
+/* PAGE TRANSITIONS */
+.page-transition{animation:fadeSlideIn .35s ease forwards;}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+/* WALLET CONNECT ANIMATION */
+.wallet-connecting{position:relative;overflow:hidden;}
+.wallet-connecting::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,245,255,.15),transparent);animation:shimmer 1.2s infinite;}
+@keyframes shimmer{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+
+/* CARD ENTRANCE */
+.card-enter{animation:cardEnter .4s ease forwards;}
+@keyframes cardEnter{from{opacity:0;transform:scale(.96) translateY(8px);}to{opacity:1;transform:none;}}
+
+/* FOOTER */
+.footer{background:var(--bg2);border-top:1px solid var(--border);padding:2.5rem 2rem;margin-top:0;}
+.footer-inner{display:flex;justify-content:space-between;align-items:flex-start;max-width:1100px;margin:0 auto;gap:2rem;flex-wrap:wrap;}
+.footer-col{display:flex;flex-direction:column;gap:.5rem;}
+.footer-col-title{font-weight:700;font-size:.85rem;margin-bottom:.25rem;}
+.footer-link{color:var(--muted);font-size:.8rem;text-decoration:none;cursor:pointer;transition:.15s;}
+.footer-link:hover{color:var(--neon);}
+.footer-bottom{text-align:center;color:var(--muted);font-size:.75rem;margin-top:2rem;padding-top:1.25rem;border-top:1px solid var(--border);max-width:1100px;margin-left:auto;margin-right:auto;}
 
 /* TABS */
 .tabs{display:flex;gap:4px;background:var(--bg3);padding:4px;border-radius:10px;margin-bottom:1.5rem;}
@@ -185,7 +243,10 @@ nav{background:rgba(5,13,26,.95);backdrop-filter:blur(20px);border-bottom:1px so
 
 <!-- NAV -->
 <nav>
-  <span class="logo">⬡ ChainWork</span>
+  <div class="flex center gap12">
+    <button class="hamburger hidden" id="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Toggle menu">☰</button>
+    <span class="logo">⬡ ChainWork</span>
+  </div>
   <div class="flex center gap12">
     <div id="nav-role-badge"></div>
     <div id="wallet-display" class="wallet-btn hidden">
@@ -210,12 +271,81 @@ nav{background:rgba(5,13,26,.95);backdrop-filter:blur(20px);border-bottom:1px so
       <button class="btn btn-primary btn-lg" onclick="showConnectModal()">🔗 Connect Wallet</button>
       <button class="btn btn-neon btn-lg" onclick="scrollToFeatures()">Explore Features</button>
     </div>
+    <div class="flex gap24 wrap jcenter mt24 mb24" style="opacity:.6;">
+      <span class="text-xs muted">Powered by Ethereum</span>
+      <span class="text-xs muted">·</span>
+      <span class="text-xs muted">USDC Payments</span>
+      <span class="text-xs muted">·</span>
+      <span class="text-xs muted">Smart Contract Escrow</span>
+      <span class="text-xs muted">·</span>
+      <span class="text-xs muted">Zero Platform Fees</span>
+    </div>
     <div class="feature-grid" id="features-section">
       <div class="feature-card"><div class="feature-icon">🔐</div><div class="feature-title">Trustless Escrow</div><div class="feature-desc">Funds locked in smart contract. Auto-released when work is approved.</div></div>
       <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-title">Instant Payments</div><div class="feature-desc">Stablecoin (USDC) payments sent directly to your wallet on approval.</div></div>
       <div class="feature-card"><div class="feature-icon">🛡️</div><div class="feature-title">Verified Roles</div><div class="feature-desc">Team-approved freelancer and project owner roles for a trusted ecosystem.</div></div>
       <div class="feature-card"><div class="feature-icon">🌐</div><div class="feature-title">Decentralized</div><div class="feature-desc">No middlemen. Your work, your wallet, your terms on the blockchain.</div></div>
+    <!-- HOW IT WORKS -->
+    <div style="max-width:800px;margin:4rem auto 0;padding:0 2rem;">
+      <div class="text-2xl bold" style="text-align:center;margin-bottom:.5rem;">How It Works</div>
+      <div class="muted text-sm" style="text-align:center;margin-bottom:2rem;">Three simple steps to start working or hiring on the blockchain</div>
+      <div class="flex gap24 wrap jcenter">
+        <div class="card card-enter" style="flex:1;min-width:200px;text-align:center;padding:1.5rem;">
+          <div style="font-size:2rem;margin-bottom:.75rem;">🔗</div>
+          <div class="bold mb8">1. Connect Wallet</div>
+          <div class="muted text-sm" style="line-height:1.6;">Link your MetaMask, WalletConnect, or any Web3 wallet in seconds.</div>
+        </div>
+        <div class="card card-enter" style="flex:1;min-width:200px;text-align:center;padding:1.5rem;">
+          <div style="font-size:2rem;margin-bottom:.75rem;">📋</div>
+          <div class="bold mb8">2. Post or Accept Tasks</div>
+          <div class="muted text-sm" style="line-height:1.6;">Owners post tasks with escrow. Freelancers browse and accept work.</div>
+        </div>
+        <div class="card card-enter" style="flex:1;min-width:200px;text-align:center;padding:1.5rem;">
+          <div style="font-size:2rem;margin-bottom:.75rem;">💰</div>
+          <div class="bold mb8">3. Get Paid Instantly</div>
+          <div class="muted text-sm" style="line-height:1.6;">Upon approval, USDC is released directly to the freelancer's wallet.</div>
+        </div>
+      </div>
     </div>
+
+    <!-- CTA -->
+    <div style="text-align:center;padding:4rem 2rem 3rem;">
+      <div class="text-xl bold mb8">Ready to get started?</div>
+      <div class="muted text-sm mb24">Join the future of decentralized work.</div>
+      <button class="btn btn-primary btn-lg" onclick="showConnectModal()">Connect Wallet & Start</button>
+    </div>
+
+    <!-- FOOTER (Landing) -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-col">
+          <span class="logo" style="font-size:1.1rem;margin-bottom:.25rem;">⬡ ChainWork</span>
+          <span class="muted text-sm" style="max-width:220px;line-height:1.6;">Decentralized freelancing powered by Web3. Work, hire, and pay trustlessly on the blockchain.</span>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Platform</div>
+          <span class="footer-link" onclick="showConnectModal()">Get Started</span>
+          <span class="footer-link" onclick="scrollToFeatures()">Features</span>
+          <span class="footer-link">Documentation</span>
+          <span class="footer-link">Smart Contracts</span>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Resources</div>
+          <span class="footer-link">Help Center</span>
+          <span class="footer-link">Blog</span>
+          <span class="footer-link">Roadmap</span>
+          <span class="footer-link">API</span>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Community</div>
+          <span class="footer-link">Discord</span>
+          <span class="footer-link">Twitter / X</span>
+          <span class="footer-link">GitHub</span>
+          <span class="footer-link">Governance</span>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2026 ChainWork. All rights reserved. Built on Ethereum.</div>
+    </footer>
   </div>
 </div>
 
@@ -234,7 +364,8 @@ nav{background:rgba(5,13,26,.95);backdrop-filter:blur(20px);border-bottom:1px so
 <!-- OWNER DASHBOARD -->
 <div id="page-owner" class="hidden">
   <div class="layout">
-    <div class="sidebar">
+    <div class="sidebar-overlay" id="sidebar-overlay-owner" onclick="closeMobileMenu()"></div>
+    <div class="sidebar" id="sidebar-owner">
       <div style="font-size:.7rem;color:var(--muted);padding:.25rem .5rem;margin-bottom:.5rem;letter-spacing:1px;">MENU</div>
       <div class="sidebar-item active" onclick="ownerTab('overview',this)"><span class="sidebar-icon">📊</span>Overview</div>
       <div class="sidebar-item" onclick="ownerTab('projects',this)"><span class="sidebar-icon">📁</span>My Projects</div>
@@ -251,7 +382,8 @@ nav{background:rgba(5,13,26,.95);backdrop-filter:blur(20px);border-bottom:1px so
 <!-- FREELANCER DASHBOARD -->
 <div id="page-freelancer" class="hidden">
   <div class="layout">
-    <div class="sidebar">
+    <div class="sidebar-overlay" id="sidebar-overlay-freelancer" onclick="closeMobileMenu()"></div>
+    <div class="sidebar" id="sidebar-freelancer">
       <div style="font-size:.7rem;color:var(--muted);padding:.25rem .5rem;margin-bottom:.5rem;letter-spacing:1px;">MENU</div>
       <div class="sidebar-item active" onclick="freelancerTab('overview',this)"><span class="sidebar-icon">📊</span>Overview</div>
       <div class="sidebar-item" onclick="freelancerTab('browse',this)"><span class="sidebar-icon">🔍</span>Browse Tasks</div>
@@ -266,7 +398,7 @@ nav{background:rgba(5,13,26,.95);backdrop-filter:blur(20px);border-bottom:1px so
 
 <!-- MODALS -->
 <div class="overlay hidden" id="overlay" onclick="closeOverlay(event)">
-  <div class="modal" id="modal-content" onclick="e=>e.stopPropagation()"></div>
+  <div class="modal" id="modal-content" onclick="event.stopPropagation()"></div>
 </div>
 
 <script>
@@ -299,7 +431,7 @@ function toast(msg,type='info'){
   const icons={info:'ℹ️',success:'✅',error:'❌',warn:'⚠️'};
   el.className='toast-item';el.innerHTML=`${icons[type]||'💬'} ${msg}`;
   document.getElementById('toast').appendChild(el);
-  setTimeout(()=>el.remove(),3500);
+  setTimeout(()=>{el.style.animation='slideOut .3s ease forwards';setTimeout(()=>el.remove(),300);},3200);
 }
 
 // ===================== MODALS =====================
@@ -329,12 +461,31 @@ function showConnectModal(){
 }
 
 function connectWallet(name){
-  S.wallet = '0x'+Math.random().toString(16).slice(2,6).toUpperCase()+'...'+Math.random().toString(16).slice(2,6).toUpperCase();
-  document.getElementById('wallet-addr').textContent=S.wallet;
-  document.getElementById('wallet-display').classList.remove('hidden');
-  document.getElementById('connect-btn').classList.add('hidden');
-  toast(`${name} connected!`,'success');
-  showRoleModal();
+  // Show connecting state
+  const modal=document.getElementById('modal-content');
+  modal.innerHTML=`
+    <div style="text-align:center;padding:2rem;">
+      <div class="chain-nodes" style="margin-bottom:1.5rem;">
+        <div class="node"></div><div class="node-line"></div>
+        <div class="node"></div><div class="node-line"></div>
+        <div class="node"></div>
+      </div>
+      <div class="bold text-lg mb8">Connecting to ${name}...</div>
+      <div class="muted text-sm">Establishing secure connection</div>
+    </div>
+  `;
+  // Simulate connection delay
+  setTimeout(()=>{
+    S.wallet = '0x'+Math.random().toString(16).slice(2,6).toUpperCase()+'...'+Math.random().toString(16).slice(2,6).toUpperCase();
+    document.getElementById('wallet-addr').textContent=S.wallet;
+    const walletDisp=document.getElementById('wallet-display');
+    walletDisp.classList.remove('hidden');
+    walletDisp.classList.add('wallet-connecting');
+    setTimeout(()=>walletDisp.classList.remove('wallet-connecting'),1500);
+    document.getElementById('connect-btn').classList.add('hidden');
+    toast(`${name} connected!`,'success');
+    showRoleModal();
+  },1200);
 }
 
 function showRoleModal(){
@@ -369,7 +520,7 @@ function selectRole(role){
 
 function simulateApproval(){
   S.approved=true;
-  toast('✅ Role approved! Welcome to ChainWork','success');
+  toast('Role approved! Welcome to ChainWork','success');
   if(S.role==='owner'){
     showPage('owner');
     ownerTab('overview',document.querySelector('#page-owner .sidebar-item'));
@@ -379,6 +530,7 @@ function simulateApproval(){
     freelancerTab('overview',document.querySelector('#page-freelancer .sidebar-item'));
     updateNavBadge();
   }
+  updateHamburger();
 }
 
 function updateNavBadge(){
@@ -393,16 +545,18 @@ function logout(){
   document.getElementById('wallet-display').classList.add('hidden');
   document.getElementById('connect-btn').classList.remove('hidden');
   document.getElementById('nav-role-badge').innerHTML='';
+  closeMobileMenu();
   showPage('landing');toast('Disconnected','warn');
 }
 
 function showPage(p){
   ['landing','pending','owner','freelancer'].forEach(id=>{
     const el=document.getElementById('page-'+id);
-    if(id===p){el.classList.remove('hidden');el.style.display='';}
-    else{el.classList.add('hidden');el.style.display='none';}
+    if(id===p){el.classList.remove('hidden');el.style.display='';el.classList.add('page-transition');}
+    else{el.classList.add('hidden');el.style.display='none';el.classList.remove('page-transition');}
   });
   if(p==='pending'){document.getElementById('page-pending').style.display='flex';}
+  updateHamburger();
 }
 
 function scrollToFeatures(){document.getElementById('features-section').scrollIntoView({behavior:'smooth'});}
@@ -810,6 +964,39 @@ function submitWork(id){
     freelancerTab('mytasks',null);
   }
 }
+
+// ===================== MOBILE MENU =====================
+function toggleMobileMenu(){
+  const ownerSidebar=document.getElementById('sidebar-owner');
+  const freelancerSidebar=document.getElementById('sidebar-freelancer');
+  const ownerOverlay=document.getElementById('sidebar-overlay-owner');
+  const freelancerOverlay=document.getElementById('sidebar-overlay-freelancer');
+  if(S.role==='owner'&&ownerSidebar){ownerSidebar.classList.toggle('open');ownerOverlay.classList.toggle('open');}
+  if(S.role==='freelancer'&&freelancerSidebar){freelancerSidebar.classList.toggle('open');freelancerOverlay.classList.toggle('open');}
+}
+function closeMobileMenu(){
+  document.querySelectorAll('.sidebar').forEach(s=>s.classList.remove('open'));
+  document.querySelectorAll('.sidebar-overlay').forEach(o=>o.classList.remove('open'));
+}
+function updateHamburger(){
+  const btn=document.getElementById('hamburger-btn');
+  if(S.approved&&(S.role==='owner'||S.role==='freelancer')){btn.classList.remove('hidden');}
+  else{btn.classList.add('hidden');}
+}
+
+// Close mobile menu on sidebar item click
+document.addEventListener('click',function(e){
+  if(e.target.closest('.sidebar-item')){closeMobileMenu();}
+});
+
+// ===================== KEYBOARD =====================
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    const overlay=document.getElementById('overlay');
+    if(!overlay.classList.contains('hidden')){closeModal();}
+    closeMobileMenu();
+  }
+});
 
 // ===================== INIT =====================
 showPage('landing');
