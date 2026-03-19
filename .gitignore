@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Environment variables (NEVER commit private keys)
+.env
+
+# Hardhat artifacts
+artifacts/
+cache/
+
+# OS
+.DS_Store
+Thumbs.db
