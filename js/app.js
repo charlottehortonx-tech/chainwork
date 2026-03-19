@@ -42,11 +42,20 @@ function closeModal() { document.getElementById('overlay').classList.add('hidden
 // ===================== WALLET =====================
 function showConnectModal() {
   const hasMetaMask = Wallet.isInstalled();
+  const hasFirebase = !!window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY';
   showOverlay(`
     <button class="modal-close" onclick="closeModal()">✕</button>
-    <div class="modal-title">🔗 Connect Your Wallet</div>
-    <div class="muted text-sm mb24">Choose your wallet to get started on ChainWork</div>
+    <div class="modal-title">🔗 Get Started on ChainWork</div>
+    <div class="muted text-sm mb24">Sign in with Google or connect your crypto wallet</div>
     <div class="flex col gap8">
+      <div class="card pointer google-btn" style="padding:1rem;${hasFirebase ? '' : 'opacity:.5'}" onclick="loginWithGoogle()">
+        <div class="flex center gap12">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span class="bold">Continue with Google</span>
+          ${!hasFirebase ? '<span class="muted text-xs">Setup required</span>' : ''}
+        </div>
+      </div>
+      <div class="divider" style="margin:.5rem 0"></div>
       <div class="card pointer" style="padding:1rem;${hasMetaMask ? '' : 'opacity:.5'}" onclick="connectWallet('metamask')">
         <div class="flex center between">
           <span class="bold">MetaMask 🦊</span>
@@ -60,8 +69,50 @@ function showConnectModal() {
         </div>
       </div>
     </div>
-    <div class="muted text-xs mt16 text-center">Demo mode simulates a wallet without real transactions</div>
   `);
+}
+
+async function loginWithGoogle() {
+  const hasFirebase = !!window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY';
+  if (!hasFirebase) {
+    toast('Firebase not configured yet. See firebase-config.js', 'warn');
+    return;
+  }
+  try {
+    const user = await Auth.loginWithGoogle();
+    closeModal();
+    toast(`Welcome, ${user.displayName}!`, 'success');
+  } catch (err) {
+    toast(err.message || 'Google login failed', 'error');
+  }
+}
+
+function onGoogleLoginSuccess(user) {
+  // Update nav with Google profile
+  S.wallet = user.email;
+  const avatar = document.getElementById('google-avatar');
+  const name = document.getElementById('google-name');
+  const googleUser = document.getElementById('google-user');
+  const connectBtn = document.getElementById('connect-btn');
+  const walletDisplay = document.getElementById('wallet-display');
+
+  if (avatar) { avatar.src = user.photoURL || ''; }
+  if (name) { name.textContent = user.displayName?.split(' ')[0] || user.email; }
+  if (googleUser) googleUser.classList.remove('hidden');
+  if (connectBtn) connectBtn.classList.add('hidden');
+  if (walletDisplay) walletDisplay.classList.add('hidden');
+
+  // Restore saved role or show role picker
+  const saved = Storage.getUser(user.email);
+  if (saved && saved.role && saved.approved) {
+    S.role = saved.role;
+    S.approved = true;
+    S.appliedTasks = saved.appliedTasks || [];
+    updateNavBadge();
+    enterDashboard();
+  } else {
+    showRoleModal();
+  }
 }
 
 async function connectWallet(type) {
@@ -162,7 +213,9 @@ function updateNavBadge() {
 function logout() {
   S.wallet = null; S.role = null; S.approved = false;
   Wallet.disconnect();
+  Auth.logout();
   document.getElementById('wallet-display').classList.add('hidden');
+  document.getElementById('google-user').classList.add('hidden');
   document.getElementById('connect-btn').classList.remove('hidden');
   document.getElementById('nav-role-badge').innerHTML = '';
   showPage('landing');
@@ -603,4 +656,5 @@ function submitWork(id) {
 }
 
 // ===================== INIT =====================
+Auth.init();
 showPage('landing');

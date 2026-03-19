@@ -169,3 +169,7 @@ nav{background:rgba(5,13,26,.95);backdrop-filter:blur(20px);border-bottom:1px so
 
 /* REVIEW */
 .review-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:1rem;}
+
+/* GOOGLE BUTTON */
+.google-btn{border-color:rgba(66,133,244,.3)!important;}
+.google-btn:hover{border-color:rgba(66,133,244,.7)!important;background:rgba(66,133,244,.05)!important;}

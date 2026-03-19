@@ -4,6 +4,9 @@ node_modules/
 # Environment variables (NEVER commit private keys)
 .env
 
+# Firebase real config (keep your API keys out of git)
+firebase-config.js
+
 # Hardhat artifacts
 artifacts/
 cache/
